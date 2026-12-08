@@ -5,7 +5,9 @@ description: Rules for making websites, app UI, game UI, copy and pixel art that
 
 # Tells: make it look like someone made it
 
-Work reads as AI-made when nobody made a choice: every value is the default, every effect is added "for polish", and the copy could describe any product. Tells fixes this in three steps. Do all three.
+Work reads as AI-made when nobody made a choice: every value is the default, every effect is added "for polish", and the copy could describe any product. Tells fixes this in four steps. Do all four.
+
+**Removing tells is only half the job.** Strip the glow and gradient and put nothing in their place, and you get a bare wireframe that looks worse than the AI version. Every effect you remove has to be replaced with craft from the direction. A page that passes the scanner but looks empty or unfinished has failed.
 
 ## 1. Choose a direction before writing any code
 
@@ -37,18 +39,35 @@ Copy
 - No invented social proof (user counts, testimonials, star rows, "Trusted by"). A small project says so honestly.
 - Few em dashes, few exclamation marks, sentence case for headings, buttons that say what happens ("Download for Mac").
 
-Games
+HTML games (canvas, DOM, Phaser, three.js)
 - Pixel art: `imageSmoothingEnabled = false`, `image-rendering: pixelated`, integer scaling, one pixel grid shared by sprites, UI and fonts.
-- No emoji sprites, no CSS gradients on pixel UI, no smooth fonts next to pixel art.
-- Game UI follows the genre (SNES menus for a JRPG, simulator buttons for Roblox), in the game's palette.
+- No emoji sprites, no `fillStyle = "red"` programmer colours, no Arial on the canvas, no `alert()` for game over, no CSS gradients or glass on pixel UI.
+- Game UI follows the genre (SNES windows for an RPG, arcade marquee type for an arcade game), drawn in the game's palette and on its grid.
 - 3D: use Gesso's look stack (gesso_three) when installed; never ship default grey MeshStandardMaterial under one ambient light.
 
-## 3. Check, then fix
+Roblox
+- Match the genre leaders, not "tasteful" UI: FredokaOne or GothamBlack with a 2-3px dark UIStroke; buttons with a vertical UIGradient within one hue, a thick dark border stroke and UICorner 8-12; rarity colours players expect (Common grey, Uncommon green, Rare blue, Epic purple, Legendary gold, Mythic red).
+- Icons and pets as ImageLabels from real assets, never emoji in Text.
+- Scale-based sizing with UIAspectRatioConstraint so it works on phones; UIPadding everywhere; a pop tween (Back easing) and a click sound on every button.
+- No default grey parts, no SourceSans, no Neon on everything. The world comes from Creator Store models and a Gesso Roblox lighting look, with the player's character visible behind the UI.
+
+## 3. Craft: what makes it look finished
+
+The generated look is polished in a generic way. Beat it with polish that is specific:
+- **A signature piece, drawn with care.** Every direction names one (a split-flap departures board, a receipt on a desk with a torn edge and a rubber stamp, a station clock, a rack-unit front panel). Build it in detail: real proportions, real materials, real shadows. This is what the eye lands on, so spend the most time here.
+- **Show the product in detail.** Draw a realistic mockup of the real UI (app window or phone) with believable data: accounts, dates, amounts, names, a small chart. Dense, specific mockups are the single biggest difference between a real product site and a generated one.
+- **Design at real size.** Lay out at 1280px wide on a grid, with a type scale that has real contrast: a 56-96px headline with tight leading and negative tracking, a 17-21px lead, 11-14px labels. Wireframes come from timid sizes.
+- **Fill the space with content, not effects.** If a region looks empty, put product, real numbers or the signature piece there. Never fill it with blobs, glow or a feature-card grid.
+- **Real materials and light.** Paper has a torn edge and a soft shadow, a phone has a bezel, a board has tiles with a split line. Layered neutral shadows that fall in one direction are good; coloured glows are not.
+- **Games: juice and screens.** Hit flash, small screen shake, particles in the palette, squash and stretch, a hit-stop frame, sounds. Design the title, pause and game-over screens in the same style; they are seen more than any landing page.
+- **Finish every edge.** Nav, footer, focus states, hover states, mobile layout, favicon. Check spacing on an 8px scale and align everything to the grid.
+
+## 4. Check, then fix
 
 - After writing UI, copy or art: `tells_scan` on the project. Fix every finding, rescan until it says "no tells found" or each remaining finding is something the user asked for (then add `tells-ignore` on that line with a short reason, or a rule id to `tells.json` "ignore").
 - The plugin's write hook flags tells right after you save a file. Treat that like a failing test: fix it before moving on.
 - Pixel art PNGs: `tells_pixel`. It catches off-grid mixed pixel sizes, pixels that are not flat, too many or near-duplicate colours, soft alpha edges and speckle. Fix by redrawing at true resolution with a small palette; Gesso's gesso_fix and Pixeter help.
-- Then look at it at real size (screenshot) and ask: could this page or screen belong to a different product if you swapped the name? If yes, the direction is not carried far enough.
+- Then screenshot it at 1280px and 390px and judge it honestly against a professional site in the same genre. Ask: would someone pay for this? Does it look finished or like a wireframe? Could it belong to a different product if you swapped the name? If it looks bare, go back to step 3. Never stop at "the scanner is clean".
 
 ## Pixel art that does not look generated
 

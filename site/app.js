@@ -1,38 +1,35 @@
 import { RULES, scanText, scoreOf, verdict } from './lib/rules.mjs';
 import { analyzePixels, PIXEL_CHECKS } from './lib/pixel.mjs';
 import { DIRECTIONS } from './lib/directions.mjs';
-import { SPECIMENS } from './specimens.js';
+import { SUBJECTS, pageOf, sourceOf } from './specimens.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const md = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
-const source = (sp) => `<style>${sp.css}</style>\n${sp.html}`;
 const pts = (n) => `${n} point${n === 1 ? '' : 's'}`;
 
-function mount(el, sp) {
-  const root = el.shadowRoot || el.attachShadow({ mode: 'open' });
-  root.innerHTML = `<style>:host{display:block;height:100%}*{box-sizing:border-box}</style>${source(sp)}`;
+// Plate I: before and after, rendered at 1280x800 and scaled to fit
+let subject = SUBJECTS[0];
+const frame = $('#frame'), stage = $('#stage');
+const fit = () => { frame.style.transform = `scale(${stage.clientWidth / 1280})`; };
+new ResizeObserver(fit).observe(stage);
+function show1(i) {
+  const sp = subject.specimens[i];
+  frame.srcdoc = pageOf(sp);
+  const f = [...scanText(sourceOf(sp), 'page.html'), ...(sp.luau ? scanText(sp.luau, 'Shop.client.luau') : [])], s = scoreOf(f);
+  $('#found').innerHTML = `<span class="${s ? 'bad' : 'good'}">Scanner: ${pts(s)}, ${verdict(s)}.</span>` + (sp.luau ? ' (page plus the Luau that builds it)' : '') + (f.length ? ' Found: ' + esc(f.map((x) => x.rule.title.toLowerCase()).join(', ')) + '.' : '');
+  [...$('#picks').querySelectorAll('button')].forEach((b, j) => b.setAttribute('aria-pressed', j === i));
 }
-
-// Plate I
-const A = SPECIMENS.default;
-mount($('#specA'), A);
-const fa = scanText(source(A), 'page.html');
-$('#scoreA').textContent = `scanner: ${pts(scoreOf(fa))}, ${verdict(scoreOf(fa))}`;
-$('#foundA').textContent = 'Found: ' + fa.map((f) => f.rule.title.toLowerCase()).join(', ') + '.';
-
-const dirs = Object.entries(SPECIMENS).filter(([k]) => k !== 'default');
-function pick(id) {
-  const sp = SPECIMENS[id];
-  mount($('#specB'), sp);
-  const f = scanText(source(sp), 'page.html');
-  $('#nameB').textContent = `Specimen B: ${sp.name}`;
-  $('#scoreB').textContent = `scanner: ${pts(scoreOf(f))}${f.length ? ' (' + f.map((x) => x.rule.id).join(', ') + ')' : ''}`;
-  for (const b of $('#picks').children) b.setAttribute('aria-pressed', b.dataset.id === id);
+function pickSubject(id) {
+  subject = SUBJECTS.find((x) => x.id === id);
+  [...$('#subj').children].forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === id));
+  $('#picks').innerHTML = subject.specimens.map((sp, i) => `<button data-i="${i}">${esc(sp.name)}</button>`).join('');
+  show1(subject.specimens.length > 2 ? 1 : 0);
 }
-$('#picks').innerHTML = dirs.map(([id, sp]) => `<button data-id="${id}" aria-pressed="false">${esc(sp.name)}</button>`).join('');
-$('#picks').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) pick(b.dataset.id); });
-pick('railway-timetable');
+$('#subj').innerHTML = SUBJECTS.map((x) => `<button data-id="${x.id}">${esc(x.name)}</button>`).join('');
+$('#subj').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) pickSubject(b.dataset.id); });
+$('#picks').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show1(+b.dataset.i); });
+pickSubject('web');
 
 // Plate II
 function show(findings) {
@@ -42,7 +39,8 @@ function show(findings) {
     <div class="in">Instead: ${md(f.rule.instead)}</div></div>`).join('');
 }
 $('#go').onclick = () => show(scanText($('#src').value, $('#ft').value));
-$('#example').onclick = (e) => { e.preventDefault(); $('#src').value = source(A); $('#ft').value = 'page.html'; show(scanText(source(A), 'page.html')); };
+const A = SUBJECTS[0].specimens[0];
+$('#example').onclick = (e) => { e.preventDefault(); $('#src').value = sourceOf(A); $('#ft').value = 'page.html'; show(scanText(sourceOf(A), 'page.html')); };
 
 const drop = $('#drop');
 drop.onclick = () => $('#file').click();

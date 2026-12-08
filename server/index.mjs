@@ -13,7 +13,7 @@ const INSTRUCTIONS = `Tells keeps what you build from looking AI-made (websites,
 1. Before designing anything visual, call tells_brief with what you are building and commit to ONE direction: its palette, type, moves and voice, on every surface. If the user gave references or the genre has a standard look (Roblox sims, Playnite-style launchers), match that instead.
 2. After writing UI, copy or art, call tells_scan on the project (or the file) and fix every finding before you call it done. A PostToolUse hook also flags tells as you write.
 3. Pixel art: tells_pixel checks grid, flat pixels, palette size, soft edges and speckle. Use Gesso for shading and lighting when it is installed.
-Never invent social proof, never use emoji as icons, and write copy with the product's own nouns.`;
+Removing tells is half the job: replace every removed effect with craft from the direction (its signature piece, a detailed product mockup, real type scale). A clean scan that looks bare is a failure; screenshot and judge it against professional work. Covers websites, HTML games and Roblox (Luau UI). Never invent social proof, never use emoji as icons, and write copy with the product's own nouns.`;
 
 const txt = (text) => ({ type: 'text', text });
 const P = (d) => ({ type: 'string', description: d });

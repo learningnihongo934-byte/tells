@@ -95,3 +95,11 @@ test('png round trip and project scan', () => {
   assert.ok(files.includes('hero.png') && files.includes('index.html'));
   assert.ok(rep.results.some((r) => r.findings.some((f) => (f.rule?.id || f.id) === 'blurry-pixels')));
 });
+
+test('html game and roblox tells', () => {
+  const g = scanText(`ctx.font = "20px Arial"; ctx.fillStyle = "red"; ctx.fillStyle = "blue"; ctx.fillStyle = "green"; alert("Game over!")`, 'game.js').map((x) => x.rule.id);
+  for (const id of ['canvas-default-font', 'named-colours', 'alert-ui']) assert.ok(g.includes(id), id);
+  const r = scanText(`local b = Instance.new("TextButton")\nb.Font = Enum.Font.SourceSans\nb.BackgroundColor3 = Color3.fromRGB(163, 162, 165)\nb.Text = "🥚 Buy Egg"`, 'Shop.client.luau').map((x) => x.rule.id);
+  for (const id of ['roblox-default-font', 'roblox-bare-buttons', 'roblox-grey', 'emoji-sprites']) assert.ok(r.includes(id), id);
+  assert.deepEqual(scanText(`local b = Instance.new("TextButton")\nb.Font = Enum.Font.FredokaOne\nlocal s = Instance.new("UIStroke", b)`, 'Shop.client.luau'), []);
+});
