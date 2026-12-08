@@ -1,0 +1,1 @@
+{ "ignorePaths": ["lib/", "tests/", "site/specimens.js", "site/lib/", "README.md", "skills/", "commands/"] }

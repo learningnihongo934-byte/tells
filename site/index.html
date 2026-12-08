@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tells: a spotter's guide to work that looks machine-made</title>
+<meta name="description" content="Tells is a free Claude Code plugin that keeps websites, game UI, copy and pixel art from looking AI-made: concrete design directions, a scanner for the common tells, and pixel-art checks.">
+<link rel="icon" href="favicon.svg">
+<style>
+:root{--paper:#f2eddf;--card:#f8f4ea;--ink:#24221c;--mute:#6f6853;--line:#cfc6ad;--olive:#5c6b36;--ochre:#9a6a1f;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;color:var(--ink);font:17px/1.55 var(--serif)}
+main{max-width:1000px;margin:0 auto;padding:40px 28px 72px}
+a{color:var(--ink);text-decoration-color:var(--line);text-underline-offset:3px}
+a:hover{color:var(--olive);text-decoration-color:currentColor}
+.sc{font-variant:small-caps;letter-spacing:.06em;text-transform:lowercase}
+header{border-bottom:3px double var(--ink);padding-bottom:18px}
+.ed{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);border-bottom:1px solid var(--ink);padding-bottom:6px;margin-bottom:22px}
+h1{font-size:64px;font-weight:400;letter-spacing:.02em;margin:0;line-height:1}
+.sub{font-size:21px;font-style:italic;margin:6px 0 14px;color:var(--mute)}
+.lede{max-width:640px;margin:0}
+h2{font-size:26px;font-weight:400;margin:0}
+section{margin-top:44px}
+.sh{display:grid;grid-template-columns:120px 1fr;gap:0 24px;align-items:baseline;border-bottom:1px solid var(--ink);padding-bottom:6px;margin-bottom:16px}
+.sh .no{color:var(--ochre);font-size:14px}
+.sh p{grid-column:2;margin:4px 0 0;color:var(--mute);font-size:15px;max-width:640px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.spec{margin:0}
+.frame{border:1px solid var(--ink);height:420px;overflow:hidden;background:#fff}
+.frame>div{height:100%}
+figcaption{font-size:14px;margin-top:8px;display:flex;justify-content:space-between;gap:10px}
+figcaption .score{font-family:var(--mono);font-size:12px}
+.bad{color:#8a2a1a}.good{color:var(--olive)}
+.picks{margin:14px 0 0;font-size:15px}
+.picks button{font:inherit;background:none;border:0;padding:0 0 1px;margin:0 14px 6px 0;cursor:pointer;color:var(--mute);border-bottom:1px solid transparent}
+.picks button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--olive)}
+.picks button:hover{color:var(--ink)}
+.found{font-size:13px;color:var(--mute);margin:6px 0 0;font-family:var(--mono);line-height:1.5}
+textarea{width:100%;height:220px;font:13px/1.45 var(--mono);background:var(--card);color:var(--ink);border:1px solid var(--ink);padding:10px;resize:vertical}
+.bar{display:flex;gap:14px;align-items:center;margin-top:10px;flex-wrap:wrap;font-size:15px}
+.btn{font:inherit;font-size:15px;background:var(--ink);color:var(--paper);border:1px solid var(--ink);padding:5px 14px;cursor:pointer}
+.btn:hover{background:var(--olive);border-color:var(--olive)}
+select{font:inherit;font-size:15px;background:var(--card);border:1px solid var(--ink);padding:4px 6px;color:var(--ink)}
+.drop{border:1px dashed var(--ink);padding:18px;text-align:center;color:var(--mute);margin-top:18px;cursor:pointer;background:var(--card)}
+.drop.on{border-style:solid;color:var(--ink)}
+#out{margin-top:16px}
+.res{border-top:1px solid var(--line);padding:10px 0}
+.res b{font-weight:600}.res .w{font-family:var(--mono);font-size:12px;color:var(--ochre)}
+.res code{display:block;font:12px var(--mono);color:var(--mute);white-space:pre-wrap;margin:4px 0}
+.res .in{font-size:15px}
+#pix{display:flex;gap:16px;align-items:flex-start;margin-top:12px}
+#pix canvas{image-rendering:pixelated;border:1px solid var(--line);max-width:220px;background:repeating-conic-gradient(#e7e1d0 0 25%,#f8f4ea 0 50%) 0 0/12px 12px}
+.plates{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}
+.plate{border-top:1px solid var(--ink);padding:12px 0 18px;break-inside:avoid}
+.plate .pn{font-size:13px;color:var(--ochre)}
+.plate h3{font-size:19px;font-weight:400;margin:2px 0 6px}
+.plate dl{margin:0;font-size:15px}
+.plate dt{font-variant:small-caps;letter-spacing:.06em;text-transform:lowercase;color:var(--mute);font-size:14px;margin-top:6px}
+.plate dd{margin:0}
+.plate .wt{float:right;font-family:var(--mono);font-size:12px;color:var(--mute)}
+.dir{border-top:1px solid var(--ink);padding:14px 0 16px;display:grid;grid-template-columns:120px 1fr;gap:0 24px}
+.dir h3{font-size:19px;font-weight:400;margin:0}
+.dir .id{font:12px var(--mono);color:var(--mute)}
+.sw{display:flex;gap:0;margin:6px 0 8px}
+.sw i{width:26px;height:26px;border:1px solid var(--ink);margin-right:-1px}
+.dir p{margin:2px 0;font-size:15px;max-width:700px}
+.dir .k{font-variant:small-caps;letter-spacing:.06em;text-transform:lowercase;color:var(--mute)}
+pre{font:13px/1.6 var(--mono);background:var(--card);border:1px solid var(--ink);padding:12px 14px;overflow:auto;margin:10px 0}
+footer{margin-top:56px;border-top:3px double var(--ink);padding-top:12px;font-size:14px;color:var(--mute);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+@media (max-width:760px){
+  h1{font-size:46px}.pair,.plates{grid-template-columns:1fr}.sh,.dir{grid-template-columns:1fr}.sh p{grid-column:1}
+  .frame{height:380px}
+}
+</style>
+<main>
+<header>
+  <div class="ed"><span>A Claude Code plugin</span><span>First edition, December 2026</span><span>Free</span></div>
+  <h1>Tells</h1>
+  <p class="sub">A spotter's guide to work that looks machine-made</p>
+  <p class="lede">A page reads as AI-made when nobody chose anything: the gradient, the font, the glow and the copy are all defaults. Tells is a plugin for Claude Code that makes it choose. It hands Claude a concrete direction before it designs, flags the common tells in every file it writes, and checks pixel art for the marks of generated or rescaled sprites.</p>
+</header>
+
+<section id="specimens">
+  <div class="sh"><span class="no">Plate I</span><h2>The same page, twice</h2>
+    <p>A landing page for a made-up budget app called Ledger. On the left, the look you get when nothing is decided. On the right, the same product carried through one direction. Both are scored by the Tells scanner as you watch.</p></div>
+  <div class="pair">
+    <figure class="spec"><div class="frame" id="specA"></div><figcaption><span>Specimen A: the default</span><span class="score bad" id="scoreA"></span></figcaption><p class="found" id="foundA"></p></figure>
+    <figure class="spec"><div class="frame" id="specB"></div><figcaption><span id="nameB">Specimen B</span><span class="score good" id="scoreB"></span></figcaption>
+      <div class="picks" id="picks" aria-label="Direction"></div></figure>
+  </div>
+</section>
+
+<section id="try">
+  <div class="sh"><span class="no">Plate II</span><h2>Try the scanner</h2>
+    <p>Paste HTML, CSS, JSX or page copy. It runs the same rules as the plugin, in your browser; nothing is uploaded. Or drop a PNG to check it as pixel art.</p></div>
+  <textarea id="src" spellcheck="false" aria-label="Code or copy to scan"></textarea>
+  <div class="bar">
+    <button class="btn" id="go">Scan</button>
+    <label>Treat as <select id="ft"><option value="page.html">HTML / JSX</option><option value="style.css">CSS</option><option value="game.js">JavaScript</option><option value="copy.md">Copy (Markdown)</option></select></label>
+    <a href="#" id="example">Load specimen A</a>
+  </div>
+  <div class="drop" id="drop">Drop a PNG here, or click to choose one, to check it as pixel art.<input type="file" id="file" accept="image/png,image/gif,image/webp" hidden></div>
+  <div id="pix"></div>
+  <div id="out"></div>
+</section>
+
+<section id="plates">
+  <div class="sh"><span class="no">Plate III</span><h2>The tells</h2>
+    <p>Everything the scanner looks for, with field marks, why each one gives the game away, and what to do instead. The number on the right is how much each costs.</p></div>
+  <div class="plates" id="plateList"></div>
+</section>
+
+<section id="directions">
+  <div class="sh"><span class="no">Plate IV</span><h2>Directions</h2>
+    <p>The cure is a real reference carried through every surface. Before Claude designs anything, Tells picks one of these for what you are building, with a palette that gives each colour a job, type, detail moves, layout and a copy voice.</p></div>
+  <div id="dirList"></div>
+</section>
+
+<section id="install">
+  <div class="sh"><span class="no">Plate V</span><h2>Install</h2>
+    <p>Needs Claude Code and Node 18 or newer. No accounts, no API keys, nothing leaves your machine.</p></div>
+  <pre>git clone https://github.com/learningnihongo934-byte/tells ~/tells
+claude plugin marketplace add ~/tells
+claude plugin install tells@tells</pre>
+  <p>Then, in any project:</p>
+  <pre>/tells                         scan this project and fix what it finds
+/tells brief a daily trivia game   pick a direction before designing
+node ~/tells/bin/tells.mjs scan .  the same scan from a terminal (--strict for build scripts)</pre>
+  <p>Once installed, Claude gets the rules as a skill, four tools (<code>tells_brief</code>, <code>tells_scan</code>, <code>tells_pixel</code>, <code>tells_directions</code>) and a hook that reports tells right after it writes a file. Silence one line with a <code>tells-ignore</code> comment, or a rule for the whole project in <code>tells.json</code>. For shading and lighting in game art, it pairs with <a href="https://gesso.rennko.tech">Gesso</a>.</p>
+</section>
+
+<footer><span>Made by Virat Reddy Kaukuntla</span><span><a href="https://github.com/learningnihongo934-byte/tells">Source</a> · <a href="https://rennko.tech">Rennko</a></span></footer>
+</main>
+<script type="module" src="app.js"></script>

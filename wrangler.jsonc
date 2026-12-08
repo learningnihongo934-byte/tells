@@ -1,0 +1,9 @@
+{
+  // Tells site: static assets only, served from site/ (./build.sh deploy)
+  "name": "tells",
+  "compatibility_date": "2025-10-01",
+  "assets": { "directory": "site" },
+  // tells.rennko.tech/* is more specific than Rennko Cloud's *.rennko.tech/* route, so this host stays here
+  "routes": [{ "pattern": "tells.rennko.tech", "custom_domain": true }, { "pattern": "tells.rennko.tech/*", "zone_name": "rennko.tech" }],
+  "workers_dev": true
+}

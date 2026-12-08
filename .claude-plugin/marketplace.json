@@ -1,0 +1,6 @@
+{
+  "name": "tells",
+  "description": "Tells: stop the things you build from looking AI-made.",
+  "owner": { "name": "Virat Reddy Kaukuntla" },
+  "plugins": [{ "name": "tells", "source": "./", "description": "Design directions, an AI-tell scanner for web, game UI, copy and pixel art, and a write-time hook." }]
+}

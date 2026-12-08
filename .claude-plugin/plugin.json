@@ -1,0 +1,9 @@
+{
+  "name": "tells",
+  "version": "0.1.0",
+  "description": "Keeps the websites, game UI, copy and pixel art Claude makes from looking AI-made: concrete design directions, a scanner for 24 web, copy and game tells plus 5 pixel-art checks, and a hook that flags tells as files are written.",
+  "author": { "name": "Virat Reddy Kaukuntla" },
+  "license": "MIT",
+  "keywords": ["design", "ui", "copywriting", "pixel-art", "lint", "ai-look", "mcp"],
+  "repository": "https://github.com/learningnihongo934-byte/tells"
+}
